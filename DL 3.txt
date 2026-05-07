@@ -1,0 +1,164 @@
+# dl 3
+
+# pip install tensorflow
+# pip install matplotlib
+# pip install numpy
+
+import tensorflow as tf
+import matplotlib.pyplot as plt
+from tensorflow import keras
+import numpy as np
+
+(x_train, y_train), (x_test, y_test) = keras.datasets.fashion_mnist.load_data()
+
+# 0 T-shirt/top
+# 1 Trouser
+# 2 Pullover
+# 3 Dress
+# 4 Coat
+# 5 Sandals
+# 6 Shirt
+# 7 Sneaker
+# 8 Bag
+# 9 Ankle boot
+
+plt.imshow(x_train[1])
+
+plt.show()
+
+plt.imshow(x_train[0])
+
+plt.show()
+
+x_train = x_train.astype('float32') / 255.0
+
+x_test = x_test.astype('float32') / 255.0
+
+x_train = x_train.reshape(-1, 28, 28, 1)
+
+x_test = x_test.reshape(-1, 28, 28, 1)
+
+print(x_train.shape)
+
+print(x_test.shape)
+
+print(y_train.shape)
+
+print(y_test.shape)
+
+model = keras.Sequential([
+
+    keras.layers.Conv2D(
+        32,
+        (3,3),
+        activation='relu',
+        input_shape=(28,28,1)
+    ),
+
+    keras.layers.MaxPooling2D((2,2)),
+
+    keras.layers.Dropout(0.25),
+
+    keras.layers.Conv2D(
+        64,
+        (3,3),
+        activation='relu'
+    ),
+
+    keras.layers.MaxPooling2D((2,2)),
+
+    keras.layers.Dropout(0.25),
+
+    keras.layers.Conv2D(
+        128,
+        (3,3),
+        activation='relu'
+    ),
+
+    keras.layers.Flatten(),
+
+    keras.layers.Dense(
+        128,
+        activation='relu'
+    ),
+
+    keras.layers.Dropout(0.25),
+
+    keras.layers.Dense(
+        10,
+        activation='softmax'
+    )
+
+])
+
+model.summary()
+
+model.compile(
+    optimizer='adam',
+    loss='sparse_categorical_crossentropy',
+    metrics=['accuracy']
+)
+
+history = model.fit(
+    x_train,
+    y_train,
+    epochs=10,
+    validation_data=(x_test, y_test)
+)
+
+test_loss, test_acc = model.evaluate(
+    x_test,
+    y_test
+)
+
+print('Test accuracy:', test_acc)
+
+plt.plot(history.history['accuracy'])
+
+plt.plot(history.history['val_accuracy'])
+
+plt.title('Model Accuracy')
+
+plt.ylabel('Accuracy')
+
+plt.xlabel('Epoch')
+
+plt.legend(['Train', 'Validation'], loc='upper left')
+
+plt.show()
+
+plt.plot(history.history['loss'])
+
+plt.plot(history.history['val_loss'])
+
+plt.title('Model Loss')
+
+plt.ylabel('Loss')
+
+plt.xlabel('Epoch')
+
+plt.legend(['Train', 'Validation'], loc='upper left')
+
+plt.show()
+
+
+# CNN stands for Convolutional Neural Network
+# CNN is mainly used for image processing and image classification tasks
+# Convolution is the process of applying filters to extract image features
+# Filters or kernels detect edges, textures, and patterns from images
+# Feature map is the output generated after convolution operation
+# Pooling reduces the spatial dimensions of feature maps
+# Max Pooling selects the maximum value from a region
+# Padding adds extra pixels around image borders
+# Stride defines how many pixels the filter moves at a time
+# ReLU activation function improves training speed and avoids vanishing gradient problem
+# Softmax activation function converts outputs into probability distribution
+# Softmax is mainly used for multi-class classification
+# Dropout layer prevents overfitting by randomly dropping neurons
+# Flatten layer converts multidimensional data into one-dimensional vector
+# Dense layer performs final classification
+# Normalization scales pixel values between 0 and 1
+# Image classification means assigning labels to images
+# Overfitting occurs when model memorizes training data
+# Epoch means one complete pass of training data
+# CNN is widely used in face recognition, medical imaging, and object detection

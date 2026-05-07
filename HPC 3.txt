@@ -1,0 +1,66 @@
+//prac 3 -  Parallel Reduction using OpenMP 
+
+#include <iostream>
+#include <vector>
+#include <omp.h>
+
+using namespace std;
+
+int main()
+{
+    vector<int> arr;
+
+    arr.push_back(10);
+    arr.push_back(20);
+    arr.push_back(5);
+    arr.push_back(40);
+    arr.push_back(25);
+    arr.push_back(15);
+
+    int n = arr.size();
+
+    int min_val = arr[0];
+    int max_val = arr[0];
+    int sum = 0;
+
+    double avg;
+
+    // Parallel Reduction
+    #pragma omp parallel for reduction(min:min_val) reduction(max:max_val) reduction(+:sum)
+    for (int i = 0; i < n; i++)
+    {
+        if (arr[i] < min_val)
+            min_val = arr[i];
+
+        if (arr[i] > max_val)
+            max_val = arr[i];
+
+        sum += arr[i];
+    }
+
+    avg = (double)sum / n;
+
+    cout << "Minimum: " << min_val << endl;
+    cout << "Maximum: " << max_val << endl;
+    cout << "Sum: " << sum << endl;
+    cout << "Average: " << avg << endl;
+
+    return 0;
+}
+
+
+// Parallel Reduction is a technique used to combine multiple values into a single result using parallel computation.
+// Reduction operations include Sum, Minimum, Maximum and Average.
+// OpenMP reduction clause combines results from multiple threads safely into one final value.
+// Reduction clause syntax is #pragma omp parallel reduction(operator:variable).
+// Sum Reduction adds all elements of an array using multiple threads.
+// Min Reduction finds the smallest element while Max Reduction finds the largest element.
+// Average is calculated by dividing total sum by number of elements.
+// Parallel computing means executing multiple computations simultaneously using multiple processors.
+// OpenMP is an API for parallel programming in shared-memory systems.
+// Shared memory means all threads can access the same memory space.
+// Race condition occurs when multiple threads modify shared data simultaneously.
+// Synchronization ensures correct coordination between threads during execution.
+// Fork-join model creates worker threads and combines them after execution.
+// Speedup measures performance improvement of parallel execution over sequential execution.
+// Parallel Reduction improves execution speed and CPU utilization for large datasets.

@@ -1,0 +1,271 @@
+# dl 1
+
+# pip install tensorflow
+# pip install seaborn
+# pip install plotly
+# pip install scikit-learn
+# pip install pandas
+# pip install numpy
+# pip install matplotlib
+
+import numpy as np
+import pandas as pd
+
+from sklearn.datasets import fetch_openml
+
+boston = fetch_openml(name="boston", version=1, as_frame=True)
+
+data = boston.frame
+
+data.rename(columns={"MEDV": "PRICE"}, inplace=True)
+
+print(data.head())
+
+print(data.shape)
+
+print(data.isnull().sum())
+
+print(data.describe())
+
+print(data.info())
+
+import seaborn as sns
+import matplotlib.pyplot as plt
+
+sns.histplot(data.PRICE, kde=True)
+
+plt.show()
+
+sns.boxplot(x=data.PRICE)
+
+plt.show()
+
+correlation = data.corr(numeric_only=True)
+
+print(correlation['PRICE'])
+
+plt.figure(figsize=(15,12))
+
+sns.heatmap(correlation, square=True, annot=True)
+
+plt.show()
+
+plt.figure(figsize=(20,5))
+
+features = ['LSTAT', 'RM', 'PTRATIO']
+
+for i, col in enumerate(features):
+
+    plt.subplot(1, len(features), i + 1)
+
+    x = data[col]
+    y = data.PRICE
+
+    plt.scatter(x, y, marker='o')
+
+    plt.title("Variation in House prices")
+
+    plt.xlabel(col)
+
+    plt.ylabel("House prices in $1000")
+
+plt.show()
+
+X = data.drop('PRICE', axis=1)
+
+X = pd.get_dummies(X, drop_first=True)
+
+y = data.PRICE
+
+from sklearn.model_selection import train_test_split
+
+X_train, X_test, y_train, y_test = train_test_split(
+    X,
+    y,
+    test_size=0.2,
+    random_state=42
+)
+
+mean = X_train.mean(axis=0)
+
+std = X_train.std(axis=0)
+
+X_train = (X_train - mean) / std
+
+X_test = (X_test - mean) / std
+
+from sklearn.linear_model import LinearRegression
+from sklearn.metrics import mean_squared_error
+from sklearn.metrics import r2_score
+
+regressor = LinearRegression()
+
+regressor.fit(X_train, y_train)
+
+y_pred = regressor.predict(X_test)
+
+rmse = np.sqrt(mean_squared_error(y_test, y_pred))
+
+print("RMSE:", rmse)
+
+r2 = r2_score(y_test, y_pred)
+
+print("R2 Score:", r2)
+
+from sklearn.preprocessing import StandardScaler
+
+sc = StandardScaler()
+
+X_train = sc.fit_transform(X_train)
+
+X_test = sc.transform(X_test)
+
+from keras.models import Sequential
+from keras.layers import Dense
+
+model = Sequential()
+
+model.add(Dense(128, activation='relu', input_shape=(X_train.shape[1],)))
+
+model.add(Dense(64, activation='relu'))
+
+model.add(Dense(32, activation='relu'))
+
+model.add(Dense(16, activation='relu'))
+
+model.add(Dense(1))
+
+model.compile(
+    optimizer='adam',
+    loss='mean_squared_error',
+    metrics=['mae']
+)
+
+history = model.fit(
+    X_train,
+    y_train,
+    epochs=100,
+    validation_split=0.05
+)
+
+import plotly.graph_objects as go
+
+fig = go.Figure()
+
+fig.add_trace(
+    go.Scatter(
+        y=history.history['loss'],
+        name='Train'
+    )
+)
+
+fig.add_trace(
+    go.Scatter(
+        y=history.history['val_loss'],
+        name='Validation'
+    )
+)
+
+fig.update_layout(
+    height=500,
+    width=700,
+    xaxis_title='Epoch',
+    yaxis_title='Loss'
+)
+
+fig.show()
+
+fig = go.Figure()
+
+fig.add_trace(
+    go.Scatter(
+        y=history.history['mae'],
+        name='Train'
+    )
+)
+
+fig.add_trace(
+    go.Scatter(
+        y=history.history['val_mae'],
+        name='Validation'
+    )
+)
+
+fig.update_layout(
+    height=500,
+    width=700,
+    xaxis_title='Epoch',
+    yaxis_title='Mean Absolute Error'
+)
+
+fig.show()
+
+y_pred_nn = model.predict(X_test)
+
+mse_nn, mae_nn = model.evaluate(X_test, y_test)
+
+print("Mean Squared Error on test data:", mse_nn)
+
+print("Mean Absolute Error on test data:", mae_nn)
+
+from sklearn.metrics import mean_absolute_error
+
+lr_model = LinearRegression()
+
+lr_model.fit(X_train, y_train)
+
+y_pred_lr = lr_model.predict(X_test)
+
+mse_lr = mean_squared_error(y_test, y_pred_lr)
+
+mae_lr = mean_absolute_error(y_test, y_pred_lr)
+
+print("Linear Regression MSE:", mse_lr)
+
+print("Linear Regression MAE:", mae_lr)
+
+r2 = r2_score(y_test, y_pred_nn)
+
+print("Neural Network R2 Score:", r2)
+
+rmse = np.sqrt(mean_squared_error(y_test, y_pred_nn))
+
+print("Neural Network RMSE:", rmse)
+
+new_data = np.array([
+    [0.1, 10.0, 5.0, 0.4, 6.0, 50, 6.0, 1, 400, 20, 300, 10]
+])
+
+new_data = np.pad(
+    new_data,
+    ((0, 0), (0, X_train.shape[1] - new_data.shape[1])),
+    mode='constant'
+)
+
+new_data = sc.transform(new_data)
+
+prediction = model.predict(new_data)
+
+print("Predicted house price:", prediction)
+
+
+# Linear Regression is a supervised learning algorithm used to predict continuous numerical values
+# Deep Neural Network (DNN) consists of input layer, hidden layers, and output layer
+# Regression is used when output is numerical, like house price prediction
+# Neurons are basic processing units of a neural network
+# Weights and biases are parameters learned during training
+# Backpropagation is the process of updating weights based on error
+# Gradient Descent is an optimization algorithm used to minimize loss
+# ReLU activation function introduces non-linearity into the network
+# Normalization scales data to improve model performance and training speed
+# Correlation shows the relationship between two variables
+# Positive correlation means both variables increase together
+# Negative correlation means one variable increases while the other decreases
+# Overfitting happens when the model memorizes training data
+# Underfitting happens when the model fails to learn patterns properly
+# Epoch means one complete pass of training data through the network
+# Batch size is the number of samples processed before weight update
+# MSE (Mean Squared Error) measures prediction error in regression
+# RMSE is the square root of MSE and gives error in understandable form
+# R² score measures how well the model explains the data
+# Dense layer means every neuron is connected to every neuron in next layer

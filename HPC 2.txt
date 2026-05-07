@@ -1,0 +1,144 @@
+//prac 2 - Parallel Merge Sort with Performance Comparison 
+
+#include <iostream>
+#include <vector>
+#include <omp.h>
+#include <iomanip>
+
+using namespace std;
+
+// Merge function
+void merge(vector<int> &arr, int left, int mid, int right)
+{
+    vector<int> temp(right - left + 1);
+
+    int i = left;
+    int j = mid + 1;
+    int k = 0;
+
+    while (i <= mid && j <= right)
+    {
+        if (arr[i] <= arr[j])
+            temp[k++] = arr[i++];
+        else
+            temp[k++] = arr[j++];
+    }
+
+    while (i <= mid)
+        temp[k++] = arr[i++];
+
+    while (j <= right)
+        temp[k++] = arr[j++];
+
+    for (int i = left; i <= right; i++)
+        arr[i] = temp[i - left];
+}
+
+// Sequential Merge Sort
+void mergeSortSeq(vector<int> &arr, int left, int right)
+{
+    if (left >= right)
+        return;
+
+    int mid = (left + right) / 2;
+
+    mergeSortSeq(arr, left, mid);
+    mergeSortSeq(arr, mid + 1, right);
+
+    merge(arr, left, mid, right);
+}
+
+// Parallel Merge Sort using OpenMP
+void mergeSortPar(vector<int> &arr, int left, int right)
+{
+    if (left >= right)
+        return;
+
+    int mid = (left + right) / 2;
+
+    #pragma omp parallel sections
+    {
+
+        #pragma omp section
+        {
+            mergeSortPar(arr, left, mid);
+        }
+
+        #pragma omp section
+        {
+            mergeSortPar(arr, mid + 1, right);
+        }
+    }
+
+    merge(arr, left, mid, right);
+}
+
+int main()
+{
+    vector<int> arr;
+
+    arr.push_back(38);
+    arr.push_back(27);
+    arr.push_back(43);
+    arr.push_back(3);
+    arr.push_back(9);
+    arr.push_back(82);
+    arr.push_back(10);
+
+    vector<int> arr_copy = arr;
+
+    int n = arr.size();
+
+    double start, end;
+
+    // Sequential timing
+    start = omp_get_wtime();
+
+    mergeSortSeq(arr, 0, n - 1);
+
+    end = omp_get_wtime();
+
+    cout << "Sequential Sorted Array: ";
+
+    for (int i = 0; i < arr.size(); i++)
+        cout << arr[i] << " ";
+
+    cout << "\nTime (Sequential): "
+         << fixed << setprecision(10)
+         << end - start << " seconds\n";
+
+    // Parallel timing
+    start = omp_get_wtime();
+
+    mergeSortPar(arr_copy, 0, n - 1);
+
+    end = omp_get_wtime();
+
+    cout << "\nParallel Sorted Array: ";
+
+    for (int i = 0; i < arr_copy.size(); i++)
+        cout << arr_copy[i] << " ";
+
+    cout << "\nTime (Parallel): "
+         << fixed << setprecision(10)
+         << end - start << " seconds\n";
+
+    return 0;
+}
+
+
+// Merge Sort is a divide-and-conquer sorting algorithm that divides arrays into smaller parts and merges them in sorted order.
+// Divide and Conquer means dividing a problem into subproblems, solving them and combining results.
+// Parallel Merge Sort performs sorting simultaneously using multiple processors or threads.
+// Merge step combines two sorted arrays into one final sorted array.
+// Merge Sort is a stable sorting algorithm because equal elements maintain their original order.
+// Time complexity of Merge Sort is O(n log n) which makes it efficient for large datasets.
+// Space complexity of Merge Sort is O(n) because extra temporary memory is required.
+// OpenMP is an API used for shared-memory parallel programming.
+// Fork-join model in OpenMP creates multiple worker threads for parallel execution.
+// Speedup is the ratio of sequential execution time to parallel execution time.
+// Efficiency measures how effectively processors are utilized in parallel execution.
+// Scalability is the ability of an algorithm to maintain performance as processors or input size increase.
+// Parallelism improves sorting performance by processing subarrays simultaneously.
+// Recursion is a process where a function calls itself repeatedly until a base condition is reached.
+// Parallel Merge Sort is faster than sequential Merge Sort for large datasets.

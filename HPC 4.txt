@@ -1,0 +1,128 @@
+// prac 4 - Vector Addition using CUDA 
+
+#include <iostream>
+#include <cuda_runtime.h>
+
+using namespace std;
+
+// CUDA Kernel
+__global__ void vectorAdd(int *A, int *B, int *C, int n)
+{
+    int i = blockIdx.x * blockDim.x + threadIdx.x;
+
+    if (i < n)
+    {
+        C[i] = A[i] + B[i];
+    }
+}
+
+int main()
+{
+    int n = 10;
+
+    size_t size = n * sizeof(int);
+
+    // Host arrays
+    int *h_A = new int[n];
+    int *h_B = new int[n];
+    int *h_C = new int[n];
+
+    // Initialize input
+    for (int i = 0; i < n; i++)
+    {
+        h_A[i] = i;
+        h_B[i] = i * 2;
+    }
+
+    // Device pointers
+    int *d_A;
+    int *d_B;
+    int *d_C;
+
+    cudaMalloc((void**)&d_A, size);
+    cudaMalloc((void**)&d_B, size);
+    cudaMalloc((void**)&d_C, size);
+
+    // Copy data to device
+    cudaMemcpy(d_A, h_A, size, cudaMemcpyHostToDevice);
+    cudaMemcpy(d_B, h_B, size, cudaMemcpyHostToDevice);
+
+    // Kernel launch
+    int threadsPerBlock = 256;
+
+    int blocksPerGrid =
+        (n + threadsPerBlock - 1) / threadsPerBlock;
+
+    vectorAdd<<<blocksPerGrid, threadsPerBlock>>>
+    (d_A, d_B, d_C, n);
+
+    // Copy result back
+    cudaMemcpy(h_C, d_C, size, cudaMemcpyDeviceToHost);
+
+    // Output
+    cout << "Result:\n";
+
+    for (int i = 0; i < n; i++)
+    {
+        cout << h_A[i]
+             << " + "
+             << h_B[i]
+             << " = "
+             << h_C[i]
+             << endl;
+    }
+
+    // Free memory
+    delete[] h_A;
+    delete[] h_B;
+    delete[] h_C;
+
+    cudaFree(d_A);
+    cudaFree(d_B);
+    cudaFree(d_C);
+
+    return 0;
+}
+
+
+//CUDA (Compute Unified Device Architecture) is a parallel computing platform and programming model developed by NVIDIA.
+//It allows programmers to use the power of GPU for parallel computation.
+//Advantages  :Faster execution , Massive parallelism , Efficient for large data , GPU acceleration , High computational power
+//Vector addition means adding corresponding elements of two vectors.
+//Example: A = [1 2 3] B = [4 5 6] Output: C = [5 7 9]
+//Formula for Vector Addition : C[i]=A[i]+B[i]
+
+//CUDA Memory Functions
+//cudaMalloc() Purpose: Allocates memory on GPU.
+
+//cudaMemcpy() Purpose: Copies data between CPU and GPU.
+
+//cudaFree() Purpose: Frees GPU memory.
+
+//Steps for Vector Addition Using CUDA
+
+//Step 1 Define vector size
+//Step 2 Allocate memory on host
+//Step 3 Initialize vectors
+//Step 4 Allocate memory on device using cudaMalloc()
+//Step 5 Copy data from host to device using cudaMemcpy()
+//Step 6 Launch kernel
+//Step 7 Copy result back from device to host
+//Step 8 Free device memory
+//Step 9 Free host memory
+
+// CUDA (Compute Unified Device Architecture) is a parallel computing platform developed by NVIDIA for GPU programming.
+// GPU (Graphics Processing Unit) is a processor designed for massive parallel processing and high computational tasks.
+// CUDA allows programmers to execute parallel code on NVIDIA GPUs for faster computation.
+// Vector Addition means adding corresponding elements of two vectors to produce a result vector.
+// Kernel is a function executed on the GPU by multiple threads simultaneously.
+// Thread is the smallest execution unit in CUDA and each thread performs a small task.
+// Block is a group of threads that can communicate and synchronize with each other.
+// Grid is a collection of blocks used for executing kernels on GPU.
+// CUDA hierarchy follows Grid → Block → Thread structure.
+// Host refers to CPU and its memory while Device refers to GPU and GPU memory.
+// cudaMalloc() is used to allocate memory on GPU device memory.
+// cudaMemcpy() is used to transfer data between host memory and device memory.
+// cudaFree() is used to free allocated GPU memory and avoid memory leaks.
+// Massive Parallelism means executing thousands of threads simultaneously for high performance.
+// CUDA programs are compiled using the nvcc compiler and saved with .cu file extension.
